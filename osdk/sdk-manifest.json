@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-crowdfun-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiCloudItonamiCrowdfundingCa",
+  "ontologySha256": "418f577d3cb967717bdb4eda226e3cc489e82265b89ffff911fc2c037487cb34",
+  "ontologyMetadataSha256": "1f0c645f3697f50dd42a54c9d79614bd9b4937cf37d4704a3a01ff80a848c113",
+  "sdkTreeSha256": "54a06faadab76124d38c7ed0777c9258c52fb332e31fc682d71667c90e9df0a4",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "dd6d523c63e2e9b416cceb7abb9616a0e3fef08ed9de6f78f55dea5c0fb7cc95"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "41fb718c07cd9543fe7ecb28facf63073c84f9ac926e6cf2c470b41f60d5573a"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "f39b8420da899ae839f151dd804a5a4b0c8061fc5c7a2a3676580aa09b476865"
+    },
+    {
+      "path": "sdk/ontology/actions/advanceRolloutPhase.ts",
+      "sha256": "12def1609e179e12fd8918e9a75c3c1c7514a2fc5ebfb611e49ac310f784ac32"
+    },
+    {
+      "path": "sdk/ontology/actions/executeGovernorHardChecks.ts",
+      "sha256": "4ca0a3e98175601c0beace6d292c0cda121bb8bcd6d1b5ac17efd995ecd3558e"
+    },
+    {
+      "path": "sdk/ontology/actions/recordHumanAdjudication.ts",
+      "sha256": "093b6d81dd16d7cf34d0418402a437a66b1e676dfef3846cf87ae25bec6b0387"
+    },
+    {
+      "path": "sdk/ontology/actions/runAdvisorEvaluation.ts",
+      "sha256": "ddec97a980c804f1e330687d46cacf135739ce3898a1592a9215319aa3ff258b"
+    },
+    {
+      "path": "sdk/ontology/actions/submitCampaignForAdmission.ts",
+      "sha256": "4f3497d7dd101cfed2f8421787f02386d74f506890a31892f66ff8906e517cd1"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "42451353a57b95f9fb0737dc51525b9d1d75886cfa0824048f7a22291ae314c1"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "4a187553c7c247ae02826d6f6a8fe5f87e580da9f7353626e4d7e8d5fdc6f5a8"
+    },
+    {
+      "path": "sdk/ontology/objects/AdvisorFinding.ts",
+      "sha256": "412568595a585eb01af469ebe287e61f4fcf5827b6c0bafebfe0446c2d43a4f8"
+    },
+    {
+      "path": "sdk/ontology/objects/Campaign.ts",
+      "sha256": "83091f56d9f1c1d414b7959765f8e012e5fffba0184cc55827560bc2012f3bd5"
+    },
+    {
+      "path": "sdk/ontology/objects/GovernorDecision.ts",
+      "sha256": "c4c94440b1ea7c42ae5830af2ef5b8a7c7cb56de590c8fd07bdae05b21645f1d"
+    },
+    {
+      "path": "sdk/ontology/objects/HumanAdjudication.ts",
+      "sha256": "fafa25c922c9573a4eebe2f2e76e99f7f717b187525bacdbea6c2f37478a07f4"
+    },
+    {
+      "path": "sdk/ontology/objects/RewardTier.ts",
+      "sha256": "b2bb7058ddf93fd1787223270c13523438a0b190bedd1373a0c7515339c0abf6"
+    },
+    {
+      "path": "sdk/ontology/objects/RolloutPhase.ts",
+      "sha256": "e3066b78cba5e2f05f1fea774fdaa81f6483bbe97666adc24fea91476c627a8e"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
