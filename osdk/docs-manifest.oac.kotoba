@@ -1,0 +1,18 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-cloud-itonami-crowdfunding-campaign
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.crowdfundingcampaign.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-crowdfunding-campaign")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 1)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 2794)
+    (:md/sha256 "6cadb115e185a9a975de12123a5f011713bd9d845bf78c2fe62d87bb212bd3e9"))
+
+)

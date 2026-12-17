@@ -2,115 +2,95 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.crowdfundingcampaignadmission.ontology
+(ontology cloud.itonami.crowdfundingcampaign.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :confirmed)
+  (:as-of "2026-12-17")
   (:authority "cloud-itonami/app-itonami-cloud-itonami-crowdfunding-campaign")
-  (:iri-base "https://itonami.cloud/ns/crowdfunding-campaign-admission#")
+  (:iri-base "https://itonami.cloud/ns/crowdfunding-campaign#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :crowdfunding-campaign-admission/Campaign
+  (class :crowdfunding-campaign/CrowdfundingCampaignSchemeEntry
     (:extends [:kotoba/Resource])
-    (:implements [:crowdfunding-campaign-admission/DomainGovernedArtifact])
-    (:primary-key :crowdfunding-campaign-admission/entityId)
-    (:required [:crowdfunding-campaign-admission/entityId :crowdfunding-campaign-admission/campaignTitle :crowdfunding-campaign-admission/goalAmount :crowdfunding-campaign-admission/currentPledgeTotal :crowdfunding-campaign-admission/deadline :crowdfunding-campaign-admission/isLive :crowdfunding-campaign-admission/lifecyclePhase])
-    (:invariant "The advisor must never emit an approval or rejection; it only produces findings for downstream human review.")
-    (:meaning "LLM advisor sealed into one node of a StateGraph that produces findings, never verdicts."))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :crowdfunding-campaign/schemeEntryId)
+    (:required [:crowdfunding-campaign/schemeEntryId :crowdfunding-campaign/schemeCode :crowdfunding-campaign/canonicalParentScheme :crowdfunding-campaign/codebookDigest :crowdfunding-campaign/revisionLabel])
+    (:invariant "Confirmed deterministically from official codebook + itonami/ontology/oac-keisan-shushu.kotoba.")
+    (:meaning "Canonical scheme entry implementing oac.ContentAddressedArtifact (CROWDFUNDING-CAMPAIGN)"))
 
-  (class :crowdfunding-campaign-admission/RewardTier
+  (class :crowdfunding-campaign/CrowdfundingCampaignConceptNode
     (:extends [:kotoba/Resource])
-    (:implements [:crowdfunding-campaign-admission/DomainGovernedArtifact])
-    (:primary-key :crowdfunding-campaign-admission/entityId)
-    (:required [:crowdfunding-campaign-admission/entityId :crowdfunding-campaign-admission/tierName :crowdfunding-campaign-admission/pledgeAmount :crowdfunding-campaign-admission/rewardDescription :crowdfunding-campaign-admission/estimatedDelivery :crowdfunding-campaign-admission/isAvailable])
-    (:invariant "The governor rejects; the actor never writes what it refuses. No approve function exists in the stack.")
-    (:meaning "Independent governor that enforces hard rules and can reject anything the advisor proposes."))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :crowdfunding-campaign/conceptNodeId)
+    (:required [:crowdfunding-campaign/conceptNodeId :crowdfunding-campaign/classificationCode :crowdfunding-campaign/canonicalLabel :crowdfunding-campaign/hierarchyDepth :crowdfunding-campaign/parentConceptCode :crowdfunding-campaign/schemeEntryId])
+    (:invariant "Every concept node binds to a schemeEntryId and official classificationCode.")
+    (:meaning "Individual node in CROWDFUNDING-CAMPAIGN hierarchy"))
 
-  (class :crowdfunding-campaign-admission/AdvisorFinding
+  (class :crowdfunding-campaign/CrowdfundingCampaignCrosswalkEdge
     (:extends [:kotoba/Resource])
-    (:implements [:crowdfunding-campaign-admission/DomainGovernedArtifact])
-    (:primary-key :crowdfunding-campaign-admission/entityId)
-    (:required [:crowdfunding-campaign-admission/entityId :crowdfunding-campaign-admission/findingType :crowdfunding-campaign-admission/severity :crowdfunding-campaign-admission/findingText :crowdfunding-campaign-admission/ruleId :crowdfunding-campaign-admission/generatedAt])
-    (:invariant "Operations must respect the phase gate — no campaign may transition to 'live' without passing through human adjudication.")
-    (:meaning "State machine node that orchestrates the campaign lifecycle transitions within the graph."))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :crowdfunding-campaign/crosswalkEdgeId)
+    (:required [:crowdfunding-campaign/crosswalkEdgeId :crowdfunding-campaign/targetSchemeCode :crowdfunding-campaign/targetConceptCode :crowdfunding-campaign/mappingRelation :crowdfunding-campaign/conceptNodeId])
+    (:invariant "Crosswalk edges carry non-empty targetSchemeCode and explicit mappingRelation.")
+    (:meaning "Cross-scheme semantic mapping edge for CROWDFUNDING-CAMPAIGN"))
 
-  (class :crowdfunding-campaign-admission/GovernorDecision
+  (class :crowdfunding-campaign/CrowdfundingCampaignReceipt
     (:extends [:kotoba/Resource])
-    (:implements [:crowdfunding-campaign-admission/DomainGovernedArtifact])
-    (:primary-key :crowdfunding-campaign-admission/entityId)
-    (:required [:crowdfunding-campaign-admission/entityId :crowdfunding-campaign-admission/decisionOutcome :crowdfunding-campaign-admission/rejectionReason :crowdfunding-campaign-admission/hardCheckFailed :crowdfunding-campaign-admission/decidedAt :crowdfunding-campaign-admission/checksRun])
-    (:invariant "Every phase including phase 3 requires human review before a campaign may launch.")
-    (:meaning "Phase gate model enforcing the 0→3 rollout sequence with progressive trust."))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :crowdfunding-campaign/receiptId)
+    (:required [:crowdfunding-campaign/receiptId :crowdfunding-campaign/rootCid :crowdfunding-campaign/storageBackend :crowdfunding-campaign/verifiedAt :crowdfunding-campaign/schemeEntryId])
+    (:invariant "r2Used=false; every receipt records a valid CIDv1 rootCid.")
+    (:meaning "Content-addressed Backblaze B2 persistence receipt for CROWDFUNDING-CAMPAIGN"))
 
-  (class :crowdfunding-campaign-admission/HumanAdjudication
-    (:extends [:kotoba/Resource])
-    (:implements [:crowdfunding-campaign-admission/DomainGovernedArtifact])
-    (:primary-key :crowdfunding-campaign-admission/entityId)
-    (:required [:crowdfunding-campaign-admission/entityId :crowdfunding-campaign-admission/adjudicatorId :crowdfunding-campaign-admission/adjudicatorName :crowdfunding-campaign-admission/decision :crowdfunding-campaign-admission/rationale :crowdfunding-campaign-admission/decidedAt])
-    (:invariant "Records are append-only; no existing record may be mutated or deleted.")
-    (:meaning "Append-only audit ledger that records all decisions, findings, and state transitions."))
+  (relation :crowdfunding-campaign/schemeToConceptNodes
+    (:from :crowdfunding-campaign/CrowdfundingCampaignSchemeEntry)
+    (:to :crowdfunding-campaign/CrowdfundingCampaignConceptNode)
+    (:foreign-key :crowdfunding-campaign/schemeEntryId))
 
-  (class :crowdfunding-campaign-admission/RolloutPhase
-    (:extends [:kotoba/Resource])
-    (:implements [:crowdfunding-campaign-admission/DomainGovernedArtifact])
-    (:primary-key :crowdfunding-campaign-admission/entityId)
-    (:required [:crowdfunding-campaign-admission/entityId :crowdfunding-campaign-admission/phaseNumber :crowdfunding-campaign-admission/phaseLabel :crowdfunding-campaign-admission/isCurrent :crowdfunding-campaign-admission/requiresHumanReview :crowdfunding-campaign-admission/activatedAt])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A phase gate in the 0→3 rollout sequence. Each phase has progressively fewer restrictions but all phases require human review for launch."))
+  (relation :crowdfunding-campaign/conceptToCrosswalkEdges
+    (:from :crowdfunding-campaign/CrowdfundingCampaignConceptNode)
+    (:to :crowdfunding-campaign/CrowdfundingCampaignCrosswalkEdge)
+    (:foreign-key :crowdfunding-campaign/conceptNodeId))
 
-  (relation :crowdfunding-campaign-admission/campaignHasRewardTiers
-    (:from :crowdfunding-campaign-admission/Campaign)
-    (:to :crowdfunding-campaign-admission/RewardTier)
-    (:foreign-key :crowdfunding-campaign-admission/entityId))
+  (relation :crowdfunding-campaign/schemeToReceipts
+    (:from :crowdfunding-campaign/CrowdfundingCampaignSchemeEntry)
+    (:to :crowdfunding-campaign/CrowdfundingCampaignReceipt)
+    (:foreign-key :crowdfunding-campaign/schemeEntryId))
 
-  (relation :crowdfunding-campaign-admission/campaignProducedFindings
-    (:from :crowdfunding-campaign-admission/Campaign)
-    (:to :crowdfunding-campaign-admission/AdvisorFinding)
-    (:foreign-key :crowdfunding-campaign-admission/entityId))
+  (cross-relation :crowdfunding-campaign/crowdfundingCampaignToRepositoryAnchor
+    (:from :crowdfunding-campaign/CrowdfundingCampaignSchemeEntry)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :crowdfunding-campaign/repositoryAnchorId))
 
-  (relation :crowdfunding-campaign-admission/findingEvaluatedByGovernor
-    (:from :crowdfunding-campaign-admission/AdvisorFinding)
-    (:to :crowdfunding-campaign-admission/GovernorDecision)
-    (:foreign-key :crowdfunding-campaign-admission/entityId))
+  (cross-relation :crowdfunding-campaign/crowdfundingCampaignToCanonicalParent
+    (:from :crowdfunding-campaign/CrowdfundingCampaignSchemeEntry)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/BunruiTaikeiScheme)
+    (:foreign-key :crowdfunding-campaign/canonicalTargetId))
 
-  (relation :crowdfunding-campaign-admission/governorDecisionEscalatedToAdjudication
-    (:from :crowdfunding-campaign-admission/GovernorDecision)
-    (:to :crowdfunding-campaign-admission/HumanAdjudication)
-    (:foreign-key :crowdfunding-campaign-admission/entityId))
-
-  (relation :crowdfunding-campaign-admission/campaignGatedByRolloutPhase
-    (:from :crowdfunding-campaign-admission/Campaign)
-    (:to :crowdfunding-campaign-admission/RolloutPhase)
-    (:foreign-key :crowdfunding-campaign-admission/entityId))
-
-  (action :crowdfunding-campaign-admission/submit-campaign-for-admission
-    (:target :crowdfunding-campaign-admission/Campaign)
+  (action :crowdfunding-campaign/confirm-taxonomy-scheme
+    (:target :crowdfunding-campaign/CrowdfundingCampaignSchemeEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Transitions a draft campaign into the review phase, triggering the advisor to run the rule set and produce findings."))
+    (:meaning "Confirm CROWDFUNDING-CAMPAIGN scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run."))
 
-  (action :crowdfunding-campaign-admission/run-advisor-evaluation
-    (:target :crowdfunding-campaign-admission/AdvisorFinding)
+  (action :crowdfunding-campaign/register-concept-node
+    (:target :crowdfunding-campaign/CrowdfundingCampaignConceptNode)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Executes the LLM advisor node against a campaign draft, producing a set of findings without any verdict."))
+    (:meaning "Deterministically register a CROWDFUNDING-CAMPAIGN concept node from the official codebook."))
 
-  (action :crowdfunding-campaign-admission/execute-governor-hard-checks
-    (:target :crowdfunding-campaign-admission/GovernorDecision)
+  (action :crowdfunding-campaign/record-crosswalk-edge
+    (:target :crowdfunding-campaign/CrowdfundingCampaignCrosswalkEdge)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Runs the six HARD checks against the advisor findings and produces a reject or escalate decision. Never approves."))
-
-  (action :crowdfunding-campaign-admission/record-human-adjudication
-    (:target :crowdfunding-campaign-admission/HumanAdjudication)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Records a named human's approve or reject decision on a campaign that was escalated by the governor."))
-
-  (action :crowdfunding-campaign-admission/advance-rollout-phase
-    (:target :crowdfunding-campaign-admission/RolloutPhase)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Moves the system to the next rollout phase (0→1→2→3). All phases require human review for campaign launch."))
+    (:meaning "Record a verified crosswalk edge from CROWDFUNDING-CAMPAIGN."))
 
 )
