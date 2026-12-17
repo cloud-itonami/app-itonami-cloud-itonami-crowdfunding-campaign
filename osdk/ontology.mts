@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,326 +34,327 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-cloud-itonami-crowdfunding-campaign under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.BunruiTaikeiScheme",
+  displayName: "Bunrui Taikei Scheme",
+  pluralDisplayName: "Bunrui Taikei Schemes",
+  primaryKeyPropertyApiName: "schemeId",
+  titlePropertyApiName: "schemeId",
+  properties: [
+    { apiName: "schemeId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objCampaign = defineObject({
-  apiName: "Campaign",
-  displayName: "Campaign",
-  pluralDisplayName: "Campaigns",
-  description: "A crowdfunding campaign record that tracks the full lifecycle from draft through launch and closure.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objCrowdfundingCampaignSchemeEntry = defineObject({
+  apiName: "CrowdfundingCampaignSchemeEntry",
+  displayName: "CROWDFUNDING-CAMPAIGN Scheme Entry",
+  pluralDisplayName: "CROWDFUNDING-CAMPAIGN Scheme Entrys",
+  description: "Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (CROWDFUNDING-CAMPAIGN).",
+  primaryKeyPropertyApiName: "schemeEntryId",
+  titlePropertyApiName: "schemeEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    campaignTitle: str(),
-    goalAmount: dbl(),
-    currentPledgeTotal: dbl(),
-    deadline: ts(),
-    isLive: bool(),
-    lifecyclePhase: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    schemeCode: str(),
+    canonicalParentScheme: str(),
+    codebookDigest: str(),
+    revisionLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objRewardTier = defineObject({
-  apiName: "RewardTier",
-  displayName: "Reward Tier",
-  pluralDisplayName: "Reward Tiers",
-  description: "A pledge reward tier offered to backers at a specific funding level.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objCrowdfundingCampaignConceptNode = defineObject({
+  apiName: "CrowdfundingCampaignConceptNode",
+  displayName: "CROWDFUNDING-CAMPAIGN Concept Node",
+  pluralDisplayName: "CROWDFUNDING-CAMPAIGN Concept Nodes",
+  description: "Deterministic classification node implementing oac.ContentAddressedArtifact.",
+  primaryKeyPropertyApiName: "conceptNodeId",
+  titlePropertyApiName: "conceptNodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    tierName: str(),
-    pledgeAmount: dbl(),
-    rewardDescription: str(),
-    estimatedDelivery: ts(),
-    isAvailable: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    conceptNodeId: str(),
+    classificationCode: str(),
+    canonicalLabel: str(),
+    hierarchyDepth: int(),
+    parentConceptCode: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objAdvisorFinding = defineObject({
-  apiName: "AdvisorFinding",
-  displayName: "Advisor Finding",
-  pluralDisplayName: "Advisor Findings",
-  description: "A finding produced by the LLM advisor node after running the rule set against a campaign draft. Findings are never verdicts.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objCrowdfundingCampaignCrosswalkEdge = defineObject({
+  apiName: "CrowdfundingCampaignCrosswalkEdge",
+  displayName: "CROWDFUNDING-CAMPAIGN Crosswalk Edge",
+  pluralDisplayName: "CROWDFUNDING-CAMPAIGN Crosswalk Edges",
+  description: "Deterministic typed crosswalk link connecting CROWDFUNDING-CAMPAIGN concepts to external registries.",
+  primaryKeyPropertyApiName: "crosswalkEdgeId",
+  titlePropertyApiName: "crosswalkEdgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    findingType: str(),
-    severity: str(),
-    findingText: str(),
-    ruleId: str(),
-    generatedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crosswalkEdgeId: str(),
+    targetSchemeCode: str(),
+    targetConceptCode: str(),
+    mappingRelation: str(),
+    conceptNodeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objGovernorDecision = defineObject({
-  apiName: "GovernorDecision",
-  displayName: "Governor Decision",
-  pluralDisplayName: "Governor Decisions",
-  description: "The governor's pass/fail record for a campaign admission attempt. The governor rejects; it never approves.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objCrowdfundingCampaignReceipt = defineObject({
+  apiName: "CrowdfundingCampaignReceipt",
+  displayName: "CROWDFUNDING-CAMPAIGN Yataverse Receipt",
+  pluralDisplayName: "CROWDFUNDING-CAMPAIGN Yataverse Receipts",
+  description: "Content-addressed CARv2 / B2 persistence receipt for CROWDFUNDING-CAMPAIGN.",
+  primaryKeyPropertyApiName: "receiptId",
+  titlePropertyApiName: "receiptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    decisionOutcome: str(),
-    rejectionReason: str(),
-    hardCheckFailed: bool(),
-    decidedAt: ts(),
-    checksRun: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    receiptId: str(),
+    rootCid: str(),
+    storageBackend: str(),
+    verifiedAt: ts(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objHumanAdjudication = defineObject({
-  apiName: "HumanAdjudication",
-  displayName: "Human Adjudication",
-  pluralDisplayName: "Human Adjudications",
-  description: "A record of a named human's decision on whether a campaign may launch. This is the only path to approval.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    adjudicatorId: str(),
-    adjudicatorName: str(),
-    decision: str(),
-    rationale: str(),
-    decidedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objRolloutPhase = defineObject({
-  apiName: "RolloutPhase",
-  displayName: "Rollout Phase",
-  pluralDisplayName: "Rollout Phases",
-  description: "A phase gate in the 0→3 rollout sequence. Each phase has progressively fewer restrictions but all phases require human review for launch.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    phaseNumber: int(),
-    phaseLabel: str(),
-    isCurrent: bool(),
-    requiresHumanReview: bool(),
-    activatedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkCampaignHasRewardTiers = defineLink({
-  apiName: "campaignHasRewardTiers",
+export const linkSchemeToConceptNodes = defineLink({
+  apiName: "schemeToConceptNodes",
   one: {
-    object: objCampaign,
+    object: objCrowdfundingCampaignSchemeEntry,
     metadata: {
-      apiName: "rewardTiers",
-      displayName: "rewardTiers",
-      pluralDisplayName: "rewardTiers",
+      apiName: "conceptNodes",
+      displayName: "conceptNodes",
+      pluralDisplayName: "conceptNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objRewardTier,
+    object: objCrowdfundingCampaignConceptNode,
     metadata: {
-      apiName: "campaign",
-      displayName: "campaign",
-      pluralDisplayName: "campaign",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkCampaignProducedFindings = defineLink({
-  apiName: "campaignProducedFindings",
+export const linkConceptToCrosswalkEdges = defineLink({
+  apiName: "conceptToCrosswalkEdges",
   one: {
-    object: objCampaign,
+    object: objCrowdfundingCampaignConceptNode,
     metadata: {
-      apiName: "findings",
-      displayName: "findings",
-      pluralDisplayName: "findings",
+      apiName: "crosswalkEdges",
+      displayName: "crosswalkEdges",
+      pluralDisplayName: "crosswalkEdges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objAdvisorFinding,
+    object: objCrowdfundingCampaignCrosswalkEdge,
     metadata: {
-      apiName: "campaign",
-      displayName: "campaign",
-      pluralDisplayName: "campaign",
+      apiName: "sourceConcept",
+      displayName: "sourceConcept",
+      pluralDisplayName: "sourceConcept",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "conceptNodeId",
 });
 
-export const linkFindingEvaluatedByGovernor = defineLink({
-  apiName: "findingEvaluatedByGovernor",
+export const linkSchemeToReceipts = defineLink({
+  apiName: "schemeToReceipts",
   one: {
-    object: objAdvisorFinding,
+    object: objCrowdfundingCampaignSchemeEntry,
     metadata: {
-      apiName: "evaluations",
-      displayName: "evaluations",
-      pluralDisplayName: "evaluations",
+      apiName: "persistenceReceipts",
+      displayName: "persistenceReceipts",
+      pluralDisplayName: "persistenceReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objGovernorDecision,
+    object: objCrowdfundingCampaignReceipt,
     metadata: {
-      apiName: "finding",
-      displayName: "finding",
-      pluralDisplayName: "finding",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkGovernorDecisionEscalatedToAdjudication = defineLink({
-  apiName: "governorDecisionEscalatedToAdjudication",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "crowdfundingCampaignToRepositoryAnchor",
   one: {
-    object: objGovernorDecision,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "adjudications",
-      displayName: "adjudications",
-      pluralDisplayName: "adjudications",
+      apiName: "crowdfundingCampaignGovernedRecords",
+      displayName: "crowdfundingCampaignGovernedRecords",
+      pluralDisplayName: "crowdfundingCampaignGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objHumanAdjudication,
+    object: objCrowdfundingCampaignSchemeEntry,
     metadata: {
-      apiName: "governorDecision",
-      displayName: "governorDecision",
-      pluralDisplayName: "governorDecision",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkCampaignGatedByRolloutPhase = defineLink({
-  apiName: "campaignGatedByRolloutPhase",
+export const linkToCanonicalParent = defineLink({
+  apiName: "crowdfundingCampaignToCanonicalParent",
   one: {
-    object: objCampaign,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "activePhase",
-      displayName: "activePhase",
-      pluralDisplayName: "activePhase",
+      apiName: "crowdfundingCampaignSchemeItems",
+      displayName: "crowdfundingCampaignSchemeItems",
+      pluralDisplayName: "crowdfundingCampaignSchemeItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objRolloutPhase,
+    object: objCrowdfundingCampaignSchemeEntry,
     metadata: {
-      apiName: "campaigns",
-      displayName: "campaigns",
-      pluralDisplayName: "campaigns",
+      apiName: "canonicalScheme",
+      displayName: "canonicalScheme",
+      pluralDisplayName: "canonicalScheme",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionSubmitCampaignForAdmission = defineCreateObjectAction({
-  objectType: objCampaign,
-  apiName: "submit-campaign-for-admission",
-  displayName: "Submit Campaign for Admission",
-  description: "Transitions a draft campaign into the review phase, triggering the advisor to run the rule set and produce findings.",
+export const actionConfirmTaxonomyScheme = defineCreateObjectAction({
+  objectType: objCrowdfundingCampaignSchemeEntry,
+  apiName: "confirm-taxonomy-scheme",
+  displayName: "Confirm Taxonomy Scheme",
+  description: "Confirm CROWDFUNDING-CAMPAIGN scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    campaignTitle: reqStr(),
-    goalAmount: reqDbl(),
-    currentPledgeTotal: reqDbl(),
+    schemeEntryId: reqStr(),
+    schemeCode: reqStr(),
+    canonicalParentScheme: reqStr(),
+    codebookDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -359,17 +363,17 @@ export const actionSubmitCampaignForAdmission = defineCreateObjectAction({
   },
 });
 
-export const actionRunAdvisorEvaluation = defineCreateObjectAction({
-  objectType: objAdvisorFinding,
-  apiName: "run-advisor-evaluation",
-  displayName: "Run Advisor Evaluation",
-  description: "Executes the LLM advisor node against a campaign draft, producing a set of findings without any verdict.",
+export const actionRegisterConceptNode = defineCreateObjectAction({
+  objectType: objCrowdfundingCampaignConceptNode,
+  apiName: "register-concept-node",
+  displayName: "Register Concept Node",
+  description: "Deterministically register a CROWDFUNDING-CAMPAIGN concept node from the official codebook.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    findingType: reqStr(),
-    severity: reqStr(),
-    findingText: reqStr(),
+    conceptNodeId: reqStr(),
+    classificationCode: reqStr(),
+    canonicalLabel: reqStr(),
+    hierarchyDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -378,55 +382,17 @@ export const actionRunAdvisorEvaluation = defineCreateObjectAction({
   },
 });
 
-export const actionExecuteGovernorHardChecks = defineCreateObjectAction({
-  objectType: objGovernorDecision,
-  apiName: "execute-governor-hard-checks",
-  displayName: "Execute Governor Hard Checks",
-  description: "Runs the six HARD checks against the advisor findings and produces a reject or escalate decision. Never approves.",
+export const actionRecordCrosswalkEdge = defineCreateObjectAction({
+  objectType: objCrowdfundingCampaignCrosswalkEdge,
+  apiName: "record-crosswalk-edge",
+  displayName: "Record Crosswalk Edge",
+  description: "Record a verified crosswalk edge from CROWDFUNDING-CAMPAIGN.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    decisionOutcome: reqStr(),
-    rejectionReason: reqStr(),
-    hardCheckFailed: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRecordHumanAdjudication = defineCreateObjectAction({
-  objectType: objHumanAdjudication,
-  apiName: "record-human-adjudication",
-  displayName: "Record Human Adjudication",
-  description: "Records a named human's approve or reject decision on a campaign that was escalated by the governor.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    adjudicatorId: reqStr(),
-    adjudicatorName: reqStr(),
-    decision: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionAdvanceRolloutPhase = defineCreateObjectAction({
-  objectType: objRolloutPhase,
-  apiName: "advance-rollout-phase",
-  displayName: "Advance Rollout Phase",
-  description: "Moves the system to the next rollout phase (0→1→2→3). All phases require human review for campaign launch.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    phaseNumber: reqInt(),
-    phaseLabel: reqStr(),
-    isCurrent: reqBool(),
+    crosswalkEdgeId: reqStr(),
+    targetSchemeCode: reqStr(),
+    targetConceptCode: reqStr(),
+    mappingRelation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
